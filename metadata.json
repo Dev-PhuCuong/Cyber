@@ -1,0 +1,6 @@
+{
+  "name": "Cyber-Infra",
+  "description": "High-performance server management, cloud infrastructure monitoring, and contract billing dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
