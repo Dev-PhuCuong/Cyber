@@ -18,9 +18,14 @@ import NetworkSubnetsView from './features/network-subnets/NetworkSubnetsView';
 import VpnView from './features/vpn/VpnView';
 import DomainsView from './features/domains/DomainsView';
 import ProfileView from './features/profile/ProfileView';
+import LoginView from './features/auth/LoginView';
 
 function AppContent() {
-  const { currentView, theme } = useAppState();
+  const { currentView, theme, currentUser } = useAppState();
+
+  if (!currentUser) {
+    return <LoginView />;
+  }
 
   const renderCurrentView = () => {
     switch (currentView) {
@@ -60,7 +65,7 @@ function AppContent() {
   return (
     <div className={`flex h-screen select-none overflow-hidden font-sans transition-colors duration-200 relative ${
       theme === 'light' 
-        ? 'bg-[#e2e8f0] text-slate-900' 
+        ? 'bg-[#f8fafc] text-slate-900' 
         : 'bg-cyber-dark text-slate-100 cyber-grid'
     }`}>
       {theme === 'dark' && <CyberBackgroundEffects />}

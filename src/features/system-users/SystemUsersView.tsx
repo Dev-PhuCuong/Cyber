@@ -239,6 +239,7 @@ export default function SystemUsersView() {
               <tr className={`border-b text-[10px] font-mono text-slate-400 uppercase tracking-wider ${
                 isLight ? 'bg-slate-50/80 border-slate-200/80' : 'bg-slate-900/40 border-slate-900'
               }`}>
+                <th className="py-3 px-4">Mã UID</th>
                 <th className="py-3 px-4">Tài khoản (Username)</th>
                 <th className="py-3 px-4">Người Sử Dụng / Email</th>
                 <th className="py-3 px-4">Vai Trò Quản Trị</th>
@@ -253,6 +254,9 @@ export default function SystemUsersView() {
                 <tr key={usr.id} className={`transition-colors ${
                   isLight ? 'hover:bg-slate-50/50' : 'hover:bg-slate-900/10'
                 }`}>
+                  <td className="py-3.5 px-4 font-mono font-bold text-slate-500 select-all" title="Click đúp để sao chép UID">
+                    {usr.id}
+                  </td>
                   <td className="py-3.5 px-4 font-mono text-cyan-600 font-bold">
                     <button
                       onClick={() => setSelectedDetailId(usr.id)}
@@ -333,7 +337,7 @@ export default function SystemUsersView() {
               ))}
               {filteredUsers.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center font-mono text-slate-500">
+                  <td colSpan={7} className="py-10 text-center font-mono text-slate-500">
                     Không tìm thấy tài khoản quản trị nào phù hợp.
                   </td>
                 </tr>

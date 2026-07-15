@@ -1,0 +1,343 @@
+{
+  "project_name": "CYBERINFRA - Hệ Thống Quản Trị Cụm Máy Chủ & Mạng Ảo",
+  "version": "1.9.5-rev2",
+  "last_updated": "2026-07-14",
+  "author": "CyberInfra Team",
+  "document_type": "User Requirement Document (URD)",
+  "screens": [
+    {
+      "id": "login",
+      "name": "Màn hình Đăng nhập Hệ thống",
+      "description": "Cổng xác thực an toàn dành cho quản trị viên và điều phối viên để truy cập vào hệ quản trị CyberInfra.",
+      "target_users": ["Super Admin", "Admin", "Operator", "Technician"],
+      "functional_requirements": [
+        "Xác thực tài khoản bằng Username và Password.",
+        "Cơ chế đăng nhập nhanh (Quick Access Profile) dành cho tài khoản vận hành demo (Operator, Admin, Super Admin).",
+        "Hiển thị thông báo lỗi rõ ràng khi tài khoản bị khóa (BLOCKED/SUSPENDED) hoặc sai thông tin.",
+        "Ghi nhớ trạng thái phiên đăng nhập (Remember Me) bằng LocalStorage.",
+        "Chuyển đổi giao diện Sáng/Tối trực tiếp tại màn hình đăng nhập."
+      ],
+      "non_functional_requirements": [
+        "Thời gian phản hồi xác thực dưới 1 giây.",
+        "Giao diện tối giản, trực quan, bảo mật cao, không lộ mật khẩu khi gõ."
+      ],
+      "key_data_elements": [
+        "Username (Tên đăng nhập)",
+        "Password (Mật khẩu)",
+        "Trạng thái hoạt động tài khoản (Active, Suspended, Blocked)"
+      ]
+    },
+    {
+      "id": "dashboard",
+      "name": "Bảng điều khiển Tổng quan (Dashboard)",
+      "description": "Cung cấp cái nhìn toàn cảnh về tài nguyên hệ thống, trạng thái máy chủ, mạng ảo và hoạt động vận hành.",
+      "target_users": ["Tất cả vai trò người dùng"],
+      "functional_requirements": [
+        "Hiển thị thống kê tổng số máy chủ, máy chủ đang hoạt động (ONLINE), ngoại tuyến (OFFLINE) hoặc đang bảo trì.",
+        "Biểu diễn trực quan tỷ lệ sử dụng CPU, RAM, Băng thông và Dung lượng đĩa thời gian thực dưới dạng biểu đồ.",
+        "Hiển thị danh sách các cảnh báo bảo mật và sự cố hệ thống mới nhất.",
+        "Thống kê tổng số lượng hợp đồng đang hoạt động, doanh thu thuê hạ tầng ước tính."
+      ],
+      "non_functional_requirements": [
+        "Biểu đồ mượt mà, hỗ trợ tự động cập nhật dữ liệu (auto-refresh).",
+        "Bố cục bento-grid hiện đại, tối ưu không gian hiển thị."
+      ],
+      "key_data_elements": [
+        "Tổng tải CPU (%)",
+        "Dung lượng RAM tiêu thụ (GB)",
+        "Băng thông mạng (Mbps)",
+        "Số lượng cảnh báo hệ thống (Warning, Critical)"
+      ]
+    },
+    {
+      "id": "services",
+      "name": "Quản lý Hệ Máy chủ (Servers)",
+      "description": "Nơi quản lý vòng đời, thông tin cấu hình và vận hành của tất cả các máy chủ vật lý và ảo hóa.",
+      "target_users": ["Super Admin", "Admin", "Operator"],
+      "functional_requirements": [
+        "Hiển thị danh sách máy chủ kèm IP, trạng thái, cấu hình (vCPU, RAM, Storage).",
+        "Tìm kiếm máy chủ theo tên, IP, hệ điều hành hoặc mã số.",
+        "Lọc máy chủ theo trạng thái hoạt động (ONLINE/OFFLINE/MAINTENANCE) và phân đoạn mạng.",
+        "Hành động vận hành nhanh: Khởi động lại (Reboot), Tắt máy (Power Off), Bật máy (Power On).",
+        "Thêm mới máy chủ, sửa cấu hình phần cứng hoặc xóa máy chủ khỏi hệ thống."
+      ],
+      "non_functional_requirements": [
+        "Đồng bộ trạng thái nguồn máy chủ tức thì lên giao diện.",
+        "Cảnh báo trực quan bằng màu sắc (Xanh: Online, Đỏ: Offline, Vàng: Bảo trì)."
+      ],
+      "key_data_elements": [
+        "ID Máy chủ",
+        "Tên Máy chủ (Server Name)",
+        "Địa chỉ IP Công cộng & IP Nội bộ",
+        "Thông số cấu hình phần cứng (vCPU, RAM, Disk)",
+        "Trạng thái nguồn (Power Status)"
+      ]
+    },
+    {
+      "id": "server-detail",
+      "name": "Chi tiết Máy chủ (Server Detail)",
+      "description": "Xem chi tiết sâu về một máy chủ cụ thể, bao gồm log hệ thống, biểu đồ hiệu năng chi tiết và cấu hình cổng mạng.",
+      "target_users": ["Super Admin", "Admin", "Technician"],
+      "functional_requirements": [
+        "Biểu đồ lịch sử sử dụng tài nguyên (CPU, RAM, Disk, Network) của máy chủ.",
+        "Quản lý danh sách cổng mạng (Network Interfaces) và gán IP tĩnh.",
+        "Xem danh sách log hệ thống thời gian thực (Console Logs / Event Logs) liên quan đến máy chủ.",
+        "Quản lý phân quyền truy cập máy chủ cho các kỹ thuật viên."
+      ],
+      "non_functional_requirements": [
+        "Tải dữ liệu chi tiết dưới 0.5 giây.",
+        "Biểu đồ tương tác cao, cho phép rê chuột để xem chi tiết thông số theo mốc thời gian."
+      ],
+      "key_data_elements": [
+        "Nhật ký hoạt động (System logs)",
+        "Thông số chi tiết card mạng (MAC address, Bandwidth cap)",
+        "Hệ điều hành phiên bản chi tiết (OS Version)"
+      ]
+    },
+    {
+      "id": "network",
+      "name": "Quản trị Hạ tầng Mạng IP",
+      "description": "Quản lý dải địa chỉ IP, bảng định tuyến và cấu hình tường lửa lớp mạng.",
+      "target_users": ["Super Admin", "Admin", "Operator"],
+      "functional_requirements": [
+        "Thống kê tình hình sử dụng địa chỉ IP (IP Allocation).",
+        "Cấu hình các quy tắc định tuyến (Routing Rules) và cổng NAT Gateway.",
+        "Thiết lập tường lửa (Firewall Rules) chặn/cho phép lưu lượng theo Port, Protocol, IP nguồn/đích."
+      ],
+      "non_functional_requirements": [
+        "Bảo đảm tính chính xác tuyệt đối của các dải IP, tránh trùng lặp dải mạng.",
+        "Cảnh báo xung đột địa chỉ IP khi gán."
+      ],
+      "key_data_elements": [
+        "Dải mạng IP (IP Range)",
+        "Quy tắc tường lửa (Firewall Rule: Allow/Deny, Port, Source/Destination)",
+        "Trạng thái sử dụng IP"
+      ]
+    },
+    {
+      "id": "network-subnets",
+      "name": "Quản lý Phân đoạn Mạng ảo (Network Subnets)",
+      "description": "Quản lý chi tiết các mạng con (Subnets) và cấu hình mạng nội bộ VLAN cho hạ tầng.",
+      "target_users": ["Super Admin", "Admin"],
+      "functional_requirements": [
+        "Danh sách phân đoạn mạng con kèm theo VLAN ID, dải CIDR và Gateway IP.",
+        "Bộ lọc nhanh các Subnet đang hoạt động hoặc tạm ngưng.",
+        "Thêm mới Subnet, gán VLAN tương ứng, sửa dải CIDR bảo đảm không chồng lấn dải mạng khác.",
+        "Xóa phân đoạn mạng con khi không còn máy chủ nào liên kết."
+      ],
+      "non_functional_requirements": [
+        "Giao diện tinh giản thông tin kỹ thuật sâu, hiển thị rõ ràng thông số cốt lõi CIDR và Gateway.",
+        "Tự động tính toán số lượng IP khả dụng từ CIDR."
+      ],
+      "key_data_elements": [
+        "Mã Subnet ID",
+        "Tên mạng ảo & VLAN ID",
+        "Dải CIDR IP (Ví dụ: 192.168.1.0/24)",
+        "Gateway IP (Ví dụ: 192.168.1.1)",
+        "Trạng thái hoạt động (ACTIVE/DISABLED)"
+      ]
+    },
+    {
+      "id": "vpn",
+      "name": "Cấu hình Mạng Riêng Ảo (VPN Connections)",
+      "description": "Thiết lập và giám sát các kết nối mạng riêng ảo mã hóa bảo mật từ xa vào hệ thống mạng hạ tầng.",
+      "target_users": ["Super Admin", "Admin", "Technician"],
+      "functional_requirements": [
+        "Danh sách các kênh VPN (Site-to-Site hoặc Client-to-Site) đang kết nối.",
+        "Hiển thị thông số giao thức mã hóa (IPSec, OpenVPN, WireGuard), khóa chia sẻ hoặc chứng chỉ.",
+        "Theo dõi lưu lượng truyền tải (Rx/Tx) và thời gian duy trì kết nối của từng kênh VPN.",
+        "Thêm mới, bật/tắt hoặc xóa kết nối VPN mã hóa."
+      ],
+      "non_functional_requirements": [
+        "Bảo mật tuyệt đối thông tin mã khóa chia sẻ (Preshared Key) trên giao diện.",
+        "Chỉ số latency và throughput trực quan."
+      ],
+      "key_data_elements": [
+        "VPN ID & Tên Kết Nối",
+        "Loại giao thức (VPN Type)",
+        "Địa chỉ IP máy đích / Cổng kết nối",
+        "Dung lượng tải (Data Transferred)",
+        "Trạng thái kết nối (CONNECTED/DISCONNECTED)"
+      ]
+    },
+    {
+      "id": "domains",
+      "name": "Quản trị Tên miền (DNS Zones)",
+      "description": "Quản lý các vùng tên miền nội bộ và quốc tế, cấu hình phân giải địa chỉ IP cho máy chủ.",
+      "target_users": ["Super Admin", "Admin", "Operator"],
+      "functional_requirements": [
+        "Danh sách tên miền đăng ký thuộc hệ thống quản trị.",
+        "Cấu hình các bản ghi DNS (A, AAAA, CNAME, MX, TXT) cho từng tên miền.",
+        "Theo dõi thời hạn đăng ký/gia hạn của các tên miền, hiển thị cảnh báo khi sắp hết hạn.",
+        "Tìm kiếm và lọc tên miền theo trạng thái hoạt động."
+      ],
+      "non_functional_requirements": [
+        "Phản hồi cập nhật bản ghi DNS mượt mà.",
+        "Hỗ trợ kiểm tra định dạng bản ghi (validation) để tránh nhập sai cú pháp DNS."
+      ],
+      "key_data_elements": [
+        "Tên miền chính (Domain Zone)",
+        "Số lượng bản ghi DNS hoạt động",
+        "Ngày hết hạn tên miền (Expiry Date)",
+        "Trạng thái hoạt động (ACTIVE/EXPIRED)"
+      ]
+    },
+    {
+      "id": "organizations",
+      "name": "Quản lý Tổ chức & Khách hàng",
+      "description": "Quản lý thông tin pháp nhân của các đơn vị/doanh nghiệp thuê hạ tầng hệ thống.",
+      "target_users": ["Super Admin", "Admin"],
+      "functional_requirements": [
+        "Danh sách các tổ chức khách hàng cùng Mã số thuế (MST).",
+        "Tìm kiếm nhanh tổ chức theo tên hoặc MST.",
+        "Xem thông tin liên hệ chi tiết, địa chỉ trụ sở và danh sách hợp đồng liên kết.",
+        "Thêm mới tổ chức, cập nhật thông tin pháp lý hoặc thay đổi trạng thái hoạt động."
+      ],
+      "non_functional_requirements": [
+        "Giao diện bảng biểu sạch sẽ, đã lược bỏ các cột phụ rườm rà để tập trung vào thông tin cốt lõi.",
+        "Tìm kiếm nhạy bén và phân trang dữ liệu thông minh."
+      ],
+      "key_data_elements": [
+        "Mã Tổ Chức (Organization ID)",
+        "Tên Tổ Chức / Doanh Nghiệp",
+        "Mã số thuế (Tax Code)",
+        "Trạng thái hợp tác (ACTIVE/INACTIVE)"
+      ]
+    },
+    {
+      "id": "representatives",
+      "name": "Quản lý Người Đại Diện Pháp Lý",
+      "description": "Quản trị thông tin của những người đại diện pháp luật đại diện cho các tổ chức khách hàng ký kết hợp đồng.",
+      "target_users": ["Super Admin", "Admin"],
+      "functional_requirements": [
+        "Hiển thị danh sách người đại diện pháp lý kèm theo tổ chức quản lý.",
+        "Liên lạc nhanh qua Email và Số điện thoại hiển thị trực tiếp.",
+        "Thêm mới thông tin người đại diện, sửa đổi thông tin cá nhân/chức vụ hoặc xóa hồ sơ."
+      ],
+      "non_functional_requirements": [
+        "Bảo mật thông tin cá nhân nhạy cảm.",
+        "Giao diện trực quan, liên kết chặt chẽ với danh mục Tổ chức."
+      ],
+      "key_data_elements": [
+        "Mã Đại Diện ID",
+        "Họ và Tên",
+        "Chức vụ (CEO, Giám đốc, Đại diện pháp lý)",
+        "Số điện thoại & Email liên hệ",
+        "Tên tổ chức trực thuộc"
+      ]
+    },
+    {
+      "id": "contracts",
+      "name": "Quản lý Hợp đồng Thuê Hạ tầng",
+      "description": "Quản lý toàn bộ hồ sơ hợp đồng, thời hạn thuê, giá trị thanh toán định kỳ và các điều khoản dịch vụ.",
+      "target_users": ["Super Admin", "Admin"],
+      "functional_requirements": [
+        "Hiển thị danh sách hợp đồng dịch vụ thuê máy chủ/mạng con.",
+        "Tìm kiếm hợp đồng theo Số hợp đồng, Tổ chức thuê.",
+        "Kiểm soát thời hạn thuê (Ngày bắt đầu, Ngày hết hạn), tự động tính toán thời gian còn lại.",
+        "Ghi nhận giá trị thuê hàng tháng và tình trạng thanh toán định kỳ.",
+        "Thêm mới hợp đồng, gia hạn thời gian thuê, hoặc đình chỉ hợp đồng quá hạn."
+      ],
+      "non_functional_requirements": [
+        "Cảnh báo trực quan hợp đồng sắp hết hạn bằng màu sắc nổi bật.",
+        "Liên kết dữ liệu trực tiếp đến Tổ chức (Bên B) để truy xuất nhanh."
+      ],
+      "key_data_elements": [
+        "Số Hợp Đồng (Contract Number)",
+        "Bên Thuê Hạ Tầng (Bên B)",
+        "Thời hạn thuê (Start Date / End Date)",
+        "Giá trị thuê hàng tháng (Monthly Cost)",
+        "Trạng thái hợp đồng (ACTIVE/EXPIRED/PENDING)"
+      ]
+    },
+    {
+      "id": "system-users",
+      "name": "Quản trị Người Dùng Hệ Thống (System Users)",
+      "description": "Nơi quản lý tài khoản, phân quyền quản trị và giám sát trạng thái đăng nhập của toàn bộ nhân sự vận hành hệ thống.",
+      "target_users": ["Super Admin"],
+      "functional_requirements": [
+        "Hiển thị bảng danh sách tài khoản kèm mã số UID duy nhất của từng người dùng.",
+        "Cho phép sao chép nhanh mã số UID khi bấm đúp chuột vào trường mã UID.",
+        "Phân quyền quản trị chi tiết (SUPERADMIN, ADMIN, OPERATOR, TECHNICIAN).",
+        "Kích hoạt, tạm ngưng hoạt động hoặc khóa tài khoản vi phạm chính sách vận hành.",
+        "Thêm tài khoản vận hành mới, sửa đổi thông tin cá nhân và cài đặt lại mật khẩu khẩn cấp."
+      ],
+      "non_functional_requirements": [
+        "Yêu cầu bảo mật cao nhất, chỉ Super Admin mới được quyền truy cập màn hình này.",
+        "Lưu trữ dấu vết thời gian đăng nhập gần nhất (Last Login)."
+      ],
+      "key_data_elements": [
+        "Mã UID Người Dùng",
+        "Tên tài khoản (Username)",
+        "Họ và tên / Email liên hệ",
+        "Vai trò quản trị (Administrative Role)",
+        "Trạng thái tài khoản (ACTIVE/BLOCKED/SUSPENDED)",
+        "Thời gian đăng nhập cuối cùng"
+      ]
+    },
+    {
+      "id": "billing",
+      "name": "Hoá đơn & Thanh toán",
+      "description": "Quản lý các giao dịch tài chính, hóa đơn dịch vụ hạ tầng phát sinh từ các hợp đồng.",
+      "target_users": ["Super Admin", "Admin"],
+      "functional_requirements": [
+        "Xuất hóa đơn hàng tháng tự động dựa trên cấu hình hợp đồng hoạt động.",
+        "Ghi nhận lịch sử thanh toán tiền thuê máy chủ của khách hàng.",
+        "Lọc và tìm kiếm hóa đơn theo mã số, trạng thái thanh toán (PAID, UNPAID, OVERDUE)."
+      ],
+      "non_functional_requirements": [
+        "Tính toán doanh thu chính xác tuyệt đối.",
+        "Xuất file biên lai thanh toán nhanh chóng."
+      ],
+      "key_data_elements": [
+        "Mã Hóa Đơn (Invoice ID)",
+        "Tên Tổ Chức nhận hóa đơn",
+        "Số tiền cần thanh toán",
+        "Hạn thanh toán (Due Date)",
+        "Trạng thái thanh toán"
+      ]
+    },
+    {
+      "id": "profile",
+      "name": "Thông tin cá nhân người dùng",
+      "description": "Nơi quản lý hồ sơ tài khoản cá nhân của người dùng hiện đang đăng nhập vào hệ thống.",
+      "target_users": ["Tất cả vai trò người dùng"],
+      "functional_requirements": [
+        "Hiển thị thông tin chi tiết của tài khoản hiện hành bao gồm Tên, Email, Vai trò, UID.",
+        "Xem nhật ký đăng nhập cá nhân gần đây và thiết bị truy cập để tự giám sát an ninh.",
+        "Cập nhật thông tin cá nhân cơ bản và đổi mật khẩu tài khoản."
+      ],
+      "non_functional_requirements": [
+        "Bảo đảm thông tin cá nhân hiển thị chính xác theo phiên đăng nhập.",
+        "Quy trình thay đổi mật khẩu an toàn, có xác nhận mật khẩu cũ."
+      ],
+      "key_data_elements": [
+        "Họ và tên cá nhân",
+        "Tên tài khoản nội bộ",
+        "Email liên lạc chính",
+        "Lịch sử đăng nhập cá nhân"
+      ]
+    },
+    {
+      "id": "settings",
+      "name": "Cấu hình Hệ thống (System Settings)",
+      "description": "Thiết lập các tham số hệ thống chung, sao lưu dữ liệu và cấu hình khóa bảo mật API bảo vệ nền tảng.",
+      "target_users": ["Super Admin", "Admin"],
+      "functional_requirements": [
+        "Cấu hình các tham số vận hành chung của cụm máy chủ.",
+        "Quản lý các cổng API và thiết lập bảo mật SSL/TLS.",
+        "Sao lưu và phục hồi dữ liệu hệ thống (Backup & Restore).",
+        "Quản lý cài đặt thông báo sự cố qua Email hoặc Telegram."
+      ],
+      "non_functional_requirements": [
+        "Tự động lưu cấu hình và khôi phục về trạng thái mặc định an toàn khi có sự cố cấu hình.",
+        "Yêu cầu mật khẩu cấp 2 hoặc mã xác thực khi thay đổi cấu hình trọng yếu."
+      ],
+      "key_data_elements": [
+        "Cấu hình cổng API",
+        "Chính sách bảo mật hệ thống (Password Policy, Session Timeout)",
+        "Thông số sao lưu tự động"
+      ]
+    }
+  ]
+}

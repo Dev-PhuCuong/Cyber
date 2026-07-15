@@ -25,6 +25,27 @@ import {
   AlertCircle
 } from 'lucide-react';
 
+interface ServicePackage {
+  id: string;
+  name: string;
+  price: number;
+  durationMonths: number;
+  billingCycle: string;
+}
+
+const SERVICE_PACKAGES: ServicePackage[] = [
+  { id: 'vps-standard-1y', name: 'Thuê Máy chủ ảo VPS Standard 1 năm', price: 10000000, durationMonths: 12, billingCycle: 'Trọn gói 1 năm' },
+  { id: 'vps-standard-6m', name: 'Thuê Máy chủ ảo VPS Standard 6 tháng', price: 5000000, durationMonths: 6, billingCycle: 'Trọn gói 6 tháng' },
+  { id: 'vps-standard-1m', name: 'Thuê Máy chủ ảo VPS Standard 1 tháng', price: 900000, durationMonths: 1, billingCycle: 'Hàng tháng' },
+  { id: 'vps-high-1y', name: 'Thuê cụm Máy chủ High-Performance 1 năm', price: 54000000, durationMonths: 12, billingCycle: 'Trọn gói 1 năm' },
+  { id: 'vps-high-6m', name: 'Thuê cụm Máy chủ High-Performance 6 tháng', price: 28000000, durationMonths: 6, billingCycle: 'Trọn gói 6 tháng' },
+  { id: 'vps-high-1m', name: 'Thuê cụm Máy chủ High-Performance 1 tháng', price: 5000000, durationMonths: 1, billingCycle: 'Hàng tháng' },
+  { id: 'vps-storage-1y', name: 'Thuê VPS Lưu Trữ chuyên dụng 1 năm', price: 20000000, durationMonths: 12, billingCycle: 'Trọn gói 1 năm' },
+  { id: 'vps-storage-6m', name: 'Thuê VPS Lưu Trữ chuyên dụng 6 tháng', price: 10800000, durationMonths: 6, billingCycle: 'Trọn gói 6 tháng' },
+  { id: 'vps-storage-1m', name: 'Thuê VPS Lưu Trữ chuyên dụng 1 tháng', price: 2000000, durationMonths: 1, billingCycle: 'Hàng tháng' },
+  { id: 'custom', name: 'Tùy cấu hình (Nhập thủ công)', price: 0, durationMonths: 0, billingCycle: 'Tùy chọn' },
+];
+
 export default function ContractsView() {
   const { 
     contracts, 
@@ -68,6 +89,20 @@ export default function ContractsView() {
   const [endDate, setEndDate] = useState('');
   const [value, setValue] = useState(1200);
   const [status, setStatus] = useState<'ACTIVE' | 'EXPIRED' | 'TERMINATED'>('ACTIVE');
+  const [servicePackageId, setServicePackageId] = useState('custom');
+  const [servicePackageName, setServicePackageName] = useState('');
+  const [billingCycle, setBillingCycle] = useState('Tùy chọn');
+
+  const calculateEndDate = (start: string, months: number) => {
+    if (!start || months <= 0) return endDate;
+    try {
+      const date = new Date(start);
+      date.setMonth(date.getMonth() + months);
+      return date.toISOString().split('T')[0];
+    } catch {
+      return endDate;
+    }
+  };
 
   // Lookups
   const getOrgName = (id: string) => {
@@ -133,11 +168,20 @@ export default function ContractsView() {
     const defaultRep = representatives.find(r => r.orgId === defaultOrg)?.id || '';
     setRepId(defaultRep);
     setSelectedServerIds([]);
-    setStartDate(new Date().toISOString().split('T')[0]);
-    const oneYearLater = new Date();
-    oneYearLater.setFullYear(oneYearLater.getFullYear() + 1);
-    setEndDate(oneYearLater.toISOString().split('T')[0]);
-    setValue(1500);
+    const today = new Date().toISOString().split('T')[0];
+    setStartDate(today);
+
+    // Mặc định chọn gói VPS Standard 1 năm
+    const defaultPkg = SERVICE_PACKAGES[0];
+    setServicePackageId(defaultPkg.id);
+    setServicePackageName(defaultPkg.name);
+    setBillingCycle(defaultPkg.billingCycle);
+    setValue(defaultPkg.price);
+    
+    // Tính ngày hết hạn tự động
+    const end = today ? calculateEndDate(today, defaultPkg.durationMonths) : today;
+    setEndDate(end);
+
     setStatus('ACTIVE');
     setIsModalOpen(true);
   };
@@ -152,6 +196,18 @@ export default function ContractsView() {
     setEndDate(con.endDate);
     setValue(con.value);
     setStatus(con.status);
+
+    const matchedPkg = SERVICE_PACKAGES.find(p => p.name === con.servicePackage);
+    if (matchedPkg) {
+      setServicePackageId(matchedPkg.id);
+      setServicePackageName(matchedPkg.name);
+      setBillingCycle(matchedPkg.billingCycle);
+    } else {
+      setServicePackageId('custom');
+      setServicePackageName(con.servicePackage || 'Tùy cấu hình (Nhập thủ công)');
+      setBillingCycle(con.billingCycle || 'Tùy chọn');
+    }
+
     setIsModalOpen(true);
   };
 
@@ -173,7 +229,9 @@ export default function ContractsView() {
       startDate,
       endDate,
       value: Number(value),
-      status
+      status,
+      servicePackage: servicePackageName,
+      billingCycle
     };
 
     if (editingContractId) {
@@ -253,7 +311,7 @@ export default function ContractsView() {
           <div>
             <span className="text-[10px] text-slate-400 block uppercase">Tổng giá trị hợp đồng</span>
             <span className={`text-lg font-mono font-bold mt-1 block ${isLight ? 'text-slate-800' : 'text-cyan-400'}`}>
-              ${contracts.reduce((acc, c) => acc + c.value, 0).toLocaleString()}
+              {contracts.reduce((acc, c) => acc + c.value, 0).toLocaleString('vi-VN')} VNĐ
             </span>
           </div>
           <DollarSign className="w-7 h-7 text-slate-400 opacity-60" />
@@ -308,9 +366,9 @@ export default function ContractsView() {
                 isLight ? 'bg-slate-50/80 border-slate-200/80' : 'bg-slate-900/40 border-slate-900'
               }`}>
                 <th className="py-3 px-4">Số Hợp Đồng</th>
-                <th className="py-3 px-4">Bên Thuê Hạ Tầng (Bên B)</th>
+                <th className="py-3 px-4">Bên Thuê Hạ Tầng & Dịch Vụ</th>
                 <th className="py-3 px-4">Thời Hạn Thuê</th>
-                <th className="py-3 px-4">Giá Trị / mo</th>
+                <th className="py-3 px-4">Tổng Giá Trị</th>
                 <th className="py-3 px-4">Trạng Thái</th>
                 <th className="py-3 px-4 text-right">Hành động</th>
               </tr>
@@ -331,7 +389,7 @@ export default function ContractsView() {
                         {con.contractCode}
                       </button>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-4 space-y-1">
                       <button
                         onClick={() => setSelectedDetailId(con.id)}
                         className={`flex items-center space-x-1.5 font-semibold text-left cursor-pointer hover:underline ${
@@ -341,6 +399,13 @@ export default function ContractsView() {
                         <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <span>{getOrgName(con.orgId)}</span>
                       </button>
+                      {con.servicePackage && (
+                        <div className="text-[10px] text-slate-400 flex items-center space-x-1 font-mono">
+                          <span className="px-1.5 py-0.5 rounded bg-cyan-500/5 text-cyan-500 border border-cyan-500/10">
+                            {con.servicePackage}
+                          </span>
+                        </div>
+                      )}
                     </td>
                     <td className="py-3.5 px-4 font-mono text-[11px] text-slate-500 space-y-0.5">
                       <div className="flex items-center space-x-1">
@@ -353,7 +418,8 @@ export default function ContractsView() {
                       </div>
                     </td>
                     <td className="py-3.5 px-4 font-mono text-emerald-600 font-bold">
-                      ${con.value.toLocaleString()}/tháng
+                      <div>{con.value.toLocaleString('vi-VN')} VNĐ</div>
+                      <div className="text-[10px] text-slate-400 font-normal font-sans">{con.billingCycle || 'Tùy chọn'}</div>
                     </td>
                     <td className="py-3.5 px-4">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded text-[9px] font-mono font-bold border ${
@@ -455,6 +521,69 @@ export default function ContractsView() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+              {/* Lựa chọn gói dịch vụ */}
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase text-slate-500 block">Gói dịch vụ hoặc Dịch vụ liên kết *</label>
+                <select
+                  value={servicePackageId}
+                  onChange={(e) => {
+                    const pkgId = e.target.value;
+                    setServicePackageId(pkgId);
+                    const selectedPkg = SERVICE_PACKAGES.find(p => p.id === pkgId);
+                    if (selectedPkg) {
+                      if (selectedPkg.id === 'custom') {
+                        setServicePackageName('');
+                        setBillingCycle('Tùy chọn');
+                        setValue(0);
+                      } else {
+                        setServicePackageName(selectedPkg.name);
+                        setBillingCycle(selectedPkg.billingCycle);
+                        setValue(selectedPkg.price);
+                        if (startDate) {
+                          const calculatedEnd = calculateEndDate(startDate, selectedPkg.durationMonths);
+                          setEndDate(calculatedEnd);
+                        }
+                      }
+                    }
+                  }}
+                  className={`w-full rounded px-3 py-2 focus:outline-none cursor-pointer ${inputBg}`}
+                >
+                  {SERVICE_PACKAGES.map(pkg => (
+                    <option key={pkg.id} value={pkg.id}>
+                      {pkg.name} {pkg.price > 0 ? `(${pkg.price.toLocaleString('vi-VN')} VNĐ)` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Nếu chọn Tùy cấu hình, cho nhập tên dịch vụ và chu kỳ */}
+              {servicePackageId === 'custom' && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-mono uppercase text-slate-500 block">Tên dịch vụ tùy chỉnh *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ví dụ: Thuê máy chủ riêng cao cấp..."
+                      value={servicePackageName}
+                      onChange={(e) => setServicePackageName(e.target.value)}
+                      className={`w-full rounded px-3 py-2 focus:outline-none ${inputBg}`}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-mono uppercase text-slate-500 block">Hạn thanh toán / Chu kỳ *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ví dụ: Trọn gói 2 năm, Hàng tháng..."
+                      value={billingCycle}
+                      onChange={(e) => setBillingCycle(e.target.value)}
+                      className={`w-full rounded px-3 py-2 focus:outline-none ${inputBg}`}
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-3">
                 {/* Contract Code */}
                 <div className="space-y-1">
@@ -471,14 +600,15 @@ export default function ContractsView() {
 
                 {/* Contract value */}
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase text-slate-500 block">Giá trị hàng tháng ($USD) *</label>
+                  <label className="text-[10px] font-mono uppercase text-slate-500 block">Tổng giá trị hợp đồng (VNĐ) *</label>
                   <input
                     type="number"
                     required
                     min={0}
                     value={value}
                     onChange={(e) => setValue(Number(e.target.value))}
-                    className={`w-full rounded px-3 py-2 focus:outline-none ${inputBg}`}
+                    disabled={servicePackageId !== 'custom'}
+                    className={`w-full rounded px-3 py-2 focus:outline-none disabled:opacity-60 ${inputBg}`}
                   />
                 </div>
               </div>
@@ -645,6 +775,9 @@ function ContractDetailPanel({
   const [status, setStatus] = useState(contract.status);
   const [selectedServerIds, setSelectedServerIds] = useState<string[]>(contract.serverIds || []);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [servicePackageId, setServicePackageId] = useState('');
+  const [servicePackageName, setServicePackageName] = useState(contract.servicePackage || '');
+  const [billingCycle, setBillingCycle] = useState(contract.billingCycle || '');
 
   // Advanced Billing, Mail, and Renewal Integration
   const { addInvoice, addLog } = useAppState();
@@ -657,6 +790,17 @@ function ContractDetailPanel({
   const [showRenewalToast, setShowRenewalToast] = useState(false);
   const [renewalToastMessage, setRenewalToastMessage] = useState('');
 
+  const calculateEndDate = (start: string, months: number) => {
+    if (!start || months <= 0) return endDate;
+    try {
+      const date = new Date(start);
+      date.setMonth(date.getMonth() + months);
+      return date.toISOString().split('T')[0];
+    } catch {
+      return endDate;
+    }
+  };
+
   useEffect(() => {
     setContractCode(contract.contractCode);
     setOrgId(contract.orgId);
@@ -667,6 +811,18 @@ function ContractDetailPanel({
     setStatus(contract.status);
     setSelectedServerIds(contract.serverIds || []);
     setRenewalStatus(contract.renewalStatus || 'RENEW');
+
+    const matchedPkg = SERVICE_PACKAGES.find(p => p.name === contract.servicePackage);
+    if (matchedPkg) {
+      setServicePackageId(matchedPkg.id);
+      setServicePackageName(matchedPkg.name);
+      setBillingCycle(matchedPkg.billingCycle);
+    } else {
+      setServicePackageId('custom');
+      setServicePackageName(contract.servicePackage || 'Tùy cấu hình (Nhập thủ công)');
+      setBillingCycle(contract.billingCycle || 'Tùy chọn');
+    }
+
     setSavedSuccess(false);
   }, [contract]);
 
@@ -786,6 +942,8 @@ function ContractDetailPanel({
     endDate !== contract.endDate ||
     value !== contract.value ||
     status !== contract.status ||
+    servicePackageName !== contract.servicePackage ||
+    billingCycle !== contract.billingCycle ||
     JSON.stringify(selectedServerIds.slice().sort()) !== JSON.stringify((contract.serverIds || []).slice().sort());
 
   const handleServerToggle = (serverId: string) => {
@@ -806,7 +964,9 @@ function ContractDetailPanel({
       endDate,
       value: Number(value),
       status,
-      serverIds: selectedServerIds
+      serverIds: selectedServerIds,
+      servicePackage: servicePackageName,
+      billingCycle
     });
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 3000);
@@ -1128,16 +1288,80 @@ function ContractDetailPanel({
               />
             </div>
 
+            {/* Lựa chọn gói dịch vụ */}
+            <div className="space-y-1.5 md:col-span-2">
+              <label className="text-[10px] font-mono uppercase text-slate-400 block font-semibold">Gói Dịch Vụ Hệ Thống *</label>
+              <select
+                value={servicePackageId}
+                onChange={(e) => {
+                  const pkgId = e.target.value;
+                  setServicePackageId(pkgId);
+                  const selectedPkg = SERVICE_PACKAGES.find(p => p.id === pkgId);
+                  if (selectedPkg) {
+                    if (selectedPkg.id === 'custom') {
+                      setServicePackageName('');
+                      setBillingCycle('Tùy chọn');
+                      setValue(0);
+                    } else {
+                      setServicePackageName(selectedPkg.name);
+                      setBillingCycle(selectedPkg.billingCycle);
+                      setValue(selectedPkg.price);
+                      if (startDate) {
+                        const calculatedEnd = calculateEndDate(startDate, selectedPkg.durationMonths);
+                        setEndDate(calculatedEnd);
+                      }
+                    }
+                  }
+                }}
+                className={`w-full rounded px-3 py-2 focus:outline-none text-xs cursor-pointer ${inputBg}`}
+              >
+                {SERVICE_PACKAGES.map(pkg => (
+                  <option key={pkg.id} value={pkg.id}>
+                    {pkg.name} {pkg.price > 0 ? `(${pkg.price.toLocaleString('vi-VN')} VNĐ)` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Nếu chọn Tùy cấu hình, cho nhập tên dịch vụ và chu kỳ */}
+            {servicePackageId === 'custom' && (
+              <>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-mono uppercase text-slate-400 block font-semibold">Tên dịch vụ tùy chỉnh *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Thuê máy chủ riêng cao cấp..."
+                    value={servicePackageName}
+                    onChange={(e) => setServicePackageName(e.target.value)}
+                    className={`w-full rounded px-3 py-2 focus:outline-none text-xs ${inputBg}`}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-mono uppercase text-slate-400 block font-semibold">Hạn thanh toán / Chu kỳ *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Trọn gói 2 năm, Hàng tháng..."
+                    value={billingCycle}
+                    onChange={(e) => setBillingCycle(e.target.value)}
+                    className={`w-full rounded px-3 py-2 focus:outline-none text-xs ${inputBg}`}
+                  />
+                </div>
+              </>
+            )}
+
             {/* Contract Value */}
             <div className="space-y-1.5 md:col-span-2">
-              <label className="text-[10px] font-mono uppercase text-slate-400 block font-semibold">Giá Trị Thuê Hàng Tháng (VNĐ) *</label>
+              <label className="text-[10px] font-mono uppercase text-slate-400 block font-semibold">Tổng Giá Trị Hợp Đồng (VNĐ) *</label>
               <input
                 type="number"
                 required
                 min={0}
                 value={value}
                 onChange={(e) => setValue(Number(e.target.value))}
-                className={`w-full rounded px-3 py-2 focus:outline-none text-xs font-mono ${inputBg}`}
+                disabled={servicePackageId !== 'custom'}
+                className={`w-full rounded px-3 py-2 focus:outline-none text-xs font-mono disabled:opacity-60 ${inputBg}`}
               />
             </div>
 

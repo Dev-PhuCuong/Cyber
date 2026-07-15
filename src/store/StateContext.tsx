@@ -97,6 +97,8 @@ interface StateContextType {
   toggleTheme: () => void;
   globalSelectedDetailId: string | null;
   setGlobalSelectedDetailId: (id: string | null) => void;
+  currentUser: SystemUser | null;
+  setCurrentUser: (user: SystemUser | null) => void;
 }
 
 const StateContext = createContext<StateContextType | undefined>(undefined);
@@ -105,6 +107,24 @@ export function StateProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     return (localStorage.getItem('cyber-infra-theme') as 'light' | 'dark') || 'light';
   });
+
+  const [currentUser, setCurrentUserInternal] = useState<SystemUser | null>(() => {
+    try {
+      const saved = localStorage.getItem('cyber-infra-user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const setCurrentUser = (user: SystemUser | null) => {
+    setCurrentUserInternal(user);
+    if (user) {
+      localStorage.setItem('cyber-infra-user', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('cyber-infra-user');
+    }
+  };
 
   const toggleTheme = () => {
     const nextTheme = theme === 'light' ? 'dark' : 'light';
@@ -131,10 +151,10 @@ export function StateProvider({ children }: { children: ReactNode }) {
 
   // Multi-entity new states
   const [contracts, setContracts] = useState<Contract[]>(() => [
-    { id: 'CON-001', contractCode: 'PC-CYBER-2026-001', contractNumber: 'PC-CYBER-2026-001', orgId: 'ORG-001', repId: 'REP-001', serverId: 'SRV-PRO-X92', serverIds: ['SRV-PRO-X92', 'SRV-CLD-W11'], startDate: '2026-01-01', endDate: '2027-01-01', value: 54000000, status: 'ACTIVE', signedDate: '2025-12-25', renewalStatus: 'RE_RENEW' },
-    { id: 'CON-002', contractCode: 'AC-CYBER-2026-002', contractNumber: 'AC-CYBER-2026-002', orgId: 'ORG-002', repId: 'REP-002', serverId: 'SRV-STO-S88', serverIds: ['SRV-STO-S88'], startDate: '2026-02-15', endDate: '2026-08-15', value: 10800000, status: 'ACTIVE', signedDate: '2026-02-10', renewalStatus: 'RENEW' },
-    { id: 'CON-003', contractCode: 'VA-CYBER-2025-099', contractNumber: 'VA-CYBER-2025-099', orgId: 'ORG-003', repId: 'REP-003', serverId: 'SRV-CLD-W11', serverIds: ['SRV-CLD-W11'], startDate: '2025-12-01', endDate: '2026-12-01', value: 5400000, status: 'ACTIVE', signedDate: '2025-11-28', renewalStatus: 'RE_RENEW' },
-    { id: 'CON-004', contractCode: 'ED-CYBER-2024-042', contractNumber: 'ED-CYBER-2024-042', orgId: 'ORG-004', repId: 'REP-004', serverId: 'SRV-STD-D04', serverIds: ['SRV-STD-D04'], startDate: '2024-05-10', endDate: '2025-05-10', value: 5400000, status: 'EXPIRED', signedDate: '2024-05-08', renewalStatus: 'STOP_RENEW' }
+    { id: 'CON-001', contractCode: 'PC-CYBER-2026-001', contractNumber: 'PC-CYBER-2026-001', orgId: 'ORG-001', repId: 'REP-001', serverId: 'SRV-PRO-X92', serverIds: ['SRV-PRO-X92', 'SRV-CLD-W11'], startDate: '2026-01-01', endDate: '2027-01-01', value: 54000000, status: 'ACTIVE', signedDate: '2025-12-25', renewalStatus: 'RE_RENEW', servicePackage: 'Thuê cụm Máy chủ High-Performance 1 năm', billingCycle: 'Trọn gói 1 năm' },
+    { id: 'CON-002', contractCode: 'AC-CYBER-2026-002', contractNumber: 'AC-CYBER-2026-002', orgId: 'ORG-002', repId: 'REP-002', serverId: 'SRV-STO-S88', serverIds: ['SRV-STO-S88'], startDate: '2026-02-15', endDate: '2026-08-15', value: 10800000, status: 'ACTIVE', signedDate: '2026-02-10', renewalStatus: 'RENEW', servicePackage: 'Thuê VPS Lưu Trữ chuyên dụng 6 tháng', billingCycle: 'Trọn gói 6 tháng' },
+    { id: 'CON-003', contractCode: 'VA-CYBER-2025-099', contractNumber: 'VA-CYBER-2025-099', orgId: 'ORG-003', repId: 'REP-003', serverId: 'SRV-CLD-W11', serverIds: ['SRV-CLD-W11'], startDate: '2025-12-01', endDate: '2026-12-01', value: 10000000, status: 'ACTIVE', signedDate: '2025-11-28', renewalStatus: 'RE_RENEW', servicePackage: 'Thuê Máy chủ ảo VPS Standard 1 năm', billingCycle: 'Trọn gói 1 năm' },
+    { id: 'CON-004', contractCode: 'ED-CYBER-2024-042', contractNumber: 'ED-CYBER-2024-042', orgId: 'ORG-004', repId: 'REP-004', serverId: 'SRV-STD-D04', serverIds: ['SRV-STD-D04'], startDate: '2024-05-10', endDate: '2025-05-10', value: 2400000, status: 'EXPIRED', signedDate: '2024-05-08', renewalStatus: 'STOP_RENEW', servicePackage: 'Thuê Cloud Standard Node 1 tháng', billingCycle: 'Hàng tháng' }
   ]);
 
   const [organizations, setOrganizations] = useState<Organization[]>(() => [
@@ -547,7 +567,9 @@ export function StateProvider({ children }: { children: ReactNode }) {
       theme,
       toggleTheme,
       globalSelectedDetailId,
-      setGlobalSelectedDetailId
+      setGlobalSelectedDetailId,
+      currentUser,
+      setCurrentUser
     }}>
       {children}
     </StateContext.Provider>

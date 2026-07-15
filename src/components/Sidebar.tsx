@@ -31,11 +31,28 @@ export default function Sidebar() {
     subnets, 
     domainZones, 
     systemUsers,
-    theme 
+    theme,
+    currentUser,
+    setCurrentUser
   } = useAppState();
 
   const activeServersCount = servers.filter(s => s.status === 'ONLINE').length;
   const isLight = theme === 'light';
+
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .filter(Boolean)
+      .map(p => p[0])
+      .join('')
+      .toUpperCase()
+      .slice(-3);
+  };
+
+  const userDisplayName = currentUser?.fullName || profile.name;
+  const userRoleName = currentUser?.role || 'OPERATOR';
+  const userInitials = getInitials(userDisplayName);
+  const userSubtitle = currentUser ? `@${currentUser.username}` : profile.uid;
 
   const coreMenuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: null },
@@ -182,33 +199,47 @@ export default function Sidebar() {
           <div className="flex items-center space-x-2">
             <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-500 p-0.5">
               <div className={`w-full h-full rounded-full flex items-center justify-center ${isLight ? 'bg-[#f1f5f9]' : 'bg-[#0f172a]'}`}>
-                <span className="text-[9px] font-mono text-cyan-500 font-bold">A01</span>
+                <span className="text-[8px] font-mono text-cyan-500 font-bold">{userInitials}</span>
               </div>
             </div>
             <div>
-              <div className={`text-[11px] font-semibold truncate max-w-[90px] ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>
-                {profile.name}
+              <div className={`text-[11px] font-semibold truncate max-w-[85px] ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>
+                {userDisplayName}
               </div>
-              <div className={`text-[8px] font-mono uppercase tracking-tight ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>
-                {profile.uid}
+              <div className={`text-[8px] font-mono tracking-tight ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>
+                {userSubtitle}
               </div>
             </div>
           </div>
-          <button 
-            onClick={(e) => {
-              e.stopPropagation();
-              changeView('settings');
-            }}
-            title="Cấu hình hệ thống"
-            className={`transition-colors ${isLight ? 'text-slate-400 hover:text-cyan-600' : 'text-slate-500 hover:text-cyan-400'}`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-          </button>
+          <div className="flex items-center space-x-1 shrink-0">
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                changeView('settings');
+              }}
+              title="Cấu hình hệ thống"
+              className={`p-1 rounded hover:bg-slate-500/10 transition-colors ${isLight ? 'text-slate-400 hover:text-cyan-600' : 'text-slate-500 hover:text-cyan-400'}`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+            </button>
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                if (window.confirm('Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?')) {
+                  setCurrentUser(null);
+                }
+              }}
+              title="Đăng xuất khỏi hệ thống"
+              className={`p-1 rounded hover:bg-rose-500/10 transition-colors ${isLight ? 'text-slate-400 hover:text-rose-600' : 'text-slate-500 hover:text-rose-400'}`}
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
         <div className={`mt-2 flex items-center justify-between text-[7px] font-mono border-t pt-1.5 px-0.5 ${
           isLight ? 'text-slate-400 border-slate-100' : 'text-slate-600 border-slate-900'
         }`}>
-          <span>LATENCY: 4ms</span>
+          <span>ROLE: {userRoleName}</span>
           <span>HANOI-NODE</span>
         </div>
       </div>

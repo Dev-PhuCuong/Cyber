@@ -98,6 +98,8 @@ export interface Contract {
   status: 'ACTIVE' | 'EXPIRED' | 'PENDING' | 'TERMINATED';
   signedDate?: string;
   renewalStatus?: 'RENEW' | 'RE_RENEW' | 'STOP_RENEW';
+  servicePackage?: string;
+  billingCycle?: string;
 }
 
 export interface Organization {
